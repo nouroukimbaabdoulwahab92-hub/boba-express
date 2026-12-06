@@ -122,103 +122,210 @@
 
   /* ---------- Dessin du gobelet ---------- */
 
+  // Mélange de deux couleurs hexadécimales (t = 0 : a, t = 1 : b)
+  function melange(a, b, t) {
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+    var r = Math.round(((A >> 16) & 255) * (1 - t) + ((B >> 16) & 255) * t);
+    var g = Math.round(((A >> 8) & 255) * (1 - t) + ((B >> 8) & 255) * t);
+    var bl = Math.round((A & 255) * (1 - t) + (B & 255) * t);
+    return "#" + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1);
+  }
+
+  // Dégradés plus réalistes : perles gélatineuses, glaçons, boisson, chantilly
+  $("#g-tapioca").innerHTML = '<stop offset="0" stop-color="#9a6a4c"/><stop offset=".28" stop-color="#5a3624"/><stop offset=".62" stop-color="#26140b"/><stop offset="1" stop-color="#0c0503"/>';
+  defs.insertAdjacentHTML("beforeend",
+    '<linearGradient id="g-liquid" gradientUnits="userSpaceOnUse" x1="0" y1="182" x2="0" y2="540"><stop id="liq-top" offset="0"/><stop id="liq-mid" offset=".55"/><stop id="liq-bot" offset="1"/></linearGradient>' +
+    '<linearGradient id="g-ice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#cdeeff" stop-opacity=".55"/></linearGradient>' +
+    '<radialGradient id="g-cream" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#fbf3e6"/><stop offset="1" stop-color="#e6d2b5"/></radialGradient>' +
+    '<radialGradient id="g-drop" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></radialGradient>');
+
+  // Calques supplémentaires dans le gobelet
+  var clipG = liquid.parentNode;
+  var gBulles = el("g", { id: "bubbles" }); clipG.insertBefore(gBulles, gPerles);
+  var mousse = el("path", { class: "foam", d: "" }); clipG.insertBefore(mousse, gIce);
+  var ligneSurface = el("path", { d: "", fill: "none", stroke: "#fff", "stroke-opacity": 0.45, "stroke-width": 1.6 }); clipG.insertBefore(ligneSurface, gIce);
+  var eclabousse = el("ellipse", { cx: 200, cy: 0, rx: 16, ry: 3.5, opacity: 0 }); clipG.insertBefore(eclabousse, gIce);
+  var gCondens = el("g", { class: "condensation", "clip-path": "url(#cup-clip)" });
+  cupBody.insertBefore(gCondens, $(".cup__outline", cupBody));
+  var versageActif = false;
+
+  function lignePoints(y, amp, phase, decal) {
+    var pts = [];
+    for (var x = 96; x <= 304; x += 8) pts.push([x, y + decal + Math.sin(x / 22 + phase) * amp]);
+    return pts;
+  }
+  function chemin(pts) {
+    return pts.map(function (p, i) { return (i ? "L" : "M") + p[0] + " " + p[1].toFixed(1); }).join(" ");
+  }
+
   function dessinerLiquide() {
-    if (etat.niveau <= 0) { liquid.setAttribute("d", ""); return; }
-    var y = surface(etat.niveau), p = "M96 " + (y + 30);
-    for (var x = 96; x <= 304; x += 8) {
-      p += " L" + x + " " + (y + Math.sin(x / 22 + vague.phase) * vague.amp).toFixed(1);
+    if (etat.niveau <= 0) {
+      liquid.setAttribute("d", ""); mousse.setAttribute("d", ""); ligneSurface.setAttribute("d", "");
+      eclabousse.setAttribute("opacity", 0);
+      return;
     }
-    liquid.setAttribute("d", p + " L304 548 L96 548 Z");
+    var y = surface(etat.niveau), haut = lignePoints(y, vague.amp, vague.phase, 0);
+    liquid.setAttribute("d", chemin(haut) + " L304 548 L96 548 Z");
+    ligneSurface.setAttribute("d", chemin(haut));
+    // mousse légère pour les boissons lactées et les smoothies
+    var type = etat.gamme ? etat.gamme.type : "lait";
+    if (type === "lait" || type === "smoothie") {
+      var bas = lignePoints(y, vague.amp * 0.6, vague.phase + 1.3, type === "lait" ? 8 : 5).reverse();
+      mousse.setAttribute("d", chemin(haut) + " " + chemin(bas).replace("M", "L") + " Z");
+    } else mousse.setAttribute("d", "");
+    // éclaboussure sous le filet pendant qu'on verse
+    if (versageActif) {
+      eclabousse.setAttribute("cy", (y + 1).toFixed(1));
+      eclabousse.setAttribute("rx", (15 + Math.sin(vague.phase * 2.3) * 4).toFixed(1));
+      eclabousse.setAttribute("opacity", 0.75);
+      stream.setAttribute("width", (13 + Math.sin(vague.phase * 3.1) * 1.6).toFixed(1));
+      stream.setAttribute("x", (200 - stream.getAttribute("width") / 2).toFixed(1));
+    } else eclabousse.setAttribute("opacity", 0);
     flotterGlacons(y);
   }
 
   function couleurParfum() { return etat.parfum ? etat.parfum.couleur : "#ccc"; }
 
   function appliquerCouleur() {
-    var c = couleurParfum();
-    liquid.setAttribute("fill", c);
-    liquid.setAttribute("fill-opacity", OPACITE[etat.gamme ? etat.gamme.type : "lait"] || 0.9);
+    var c = couleurParfum(), type = etat.gamme ? etat.gamme.type : "lait";
+    $("#liq-top").setAttribute("stop-color", melange(c, "#ffffff", 0.16));
+    $("#liq-mid").setAttribute("stop-color", c);
+    $("#liq-bot").setAttribute("stop-color", melange(c, "#000000", 0.3));
+    liquid.setAttribute("fill", "url(#g-liquid)");
+    liquid.setAttribute("fill-opacity", OPACITE[type] || 0.9);
+    mousse.setAttribute("fill", melange(c, "#ffffff", 0.55));
+    mousse.setAttribute("fill-opacity", 0.85);
+    eclabousse.setAttribute("fill", melange(c, "#ffffff", 0.45));
     $$("#g-stream stop").forEach(function (s) { s.setAttribute("stop-color", c); });
   }
 
-  // Perles : on remplit le fond rangée par rangée
-  function emplacementsPerles(n, r, depart) {
-    var slots = [], rang = 0;
-    while (slots.length < n + depart) {
-      var y = BAS - 8 - r - rang * r * 1.62;
-      var g = murG(y) + r + 1, dr = murD(y) - r - 1, x = g + (rang % 2 ? r : 0);
-      for (; x <= dr; x += r * 2.05) slots.push({ x: x + rand(-1.4, 1.4), y: y + rand(-1.4, 1.4) });
-      rang++;
+  // Perles : chaque perle tombe et se cale entre les autres, comme un vrai tas
+  function poserPerle(existantes, r) {
+    var meilleur = null, xmin = murG(BAS) + r + 2, xmax = murD(BAS) - r - 2;
+    for (var k = 0; k < 8; k++) {
+      var x = rand(xmin, xmax), y = 190, fond = BAS - 6 - r;
+      while (y < fond) {
+        var ny = y + 2, touche = false;
+        for (var i = 0; i < existantes.length; i++) {
+          var e = existantes[i], dx = e.x - x;
+          if (dx > r + e.r || dx < -(r + e.r)) continue;
+          var dy = e.y - ny, m = r + e.r - 1.2;
+          if (dx * dx + dy * dy < m * m) { touche = true; break; }
+        }
+        if (touche) break;
+        y = ny;
+      }
+      if (!meilleur || y > meilleur.y) meilleur = { x: x, y: y, r: r };
     }
-    return slots.slice(depart, depart + n);
+    return meilleur;
   }
   function hautDesPerles() {
     var min = BAS;
-    $$("g.perle", gPerles).forEach(function (p) { min = Math.min(min, +p.dataset.y); });
-    return min;
+    $$("g.perle", gPerles).forEach(function (p) { min = Math.min(min, +p.dataset.y - +p.dataset.r); });
+    return min + 9;
   }
 
   function lacherPerles(type, n, extra, anime) {
-    var r = 9, def = PERLES.filter(function (p) { return p.id === type; })[0];
-    var deja = $$("g.perle", gPerles).length;
-    var slots = emplacementsPerles(n, r, deja);
+    var def = trouver(PERLES, type), tapioca = def.id === "tapioca";
+    var existantes = $$("g.perle", gPerles).map(function (p) { return { x: +p.dataset.x, y: +p.dataset.y, r: +p.dataset.r }; });
     var fin = Promise.resolve();
-    slots.forEach(function (s, i) {
+    var ySurf = etat.niveau > 0 ? surface(etat.niveau) : null;
+    for (var i = 0; i < n; i++) {
+      var s = poserPerle(existantes, rand(8.2, 9.8)), r = s.r;
+      existantes.push(s);
       var pos = el("g", { class: "perle" + (extra ? " perle--extra" : ""), transform: "translate(" + s.x.toFixed(1) + " " + s.y.toFixed(1) + ")" }, gPerles);
-      pos.dataset.y = s.y;
+      pos.dataset.x = s.x; pos.dataset.y = s.y; pos.dataset.r = r;
       var chute = el("g", {}, pos);
-      el("circle", { r: r, fill: "url(#" + def.grad + ")" }, chute);
-      el("circle", { r: 2.4, cx: -3, cy: -3.4, fill: "#fff", "fill-opacity": def.id === "tapioca" ? 0.35 : 0.7 }, chute);
+      el("circle", { r: r, fill: "url(#" + def.grad + ")", "fill-opacity": tapioca ? 0.97 : 0.86 }, chute);
+      if (!tapioca) el("circle", { r: r * 0.45, cx: r * 0.12, cy: r * 0.15, fill: melange(def.puce, "#000000", 0.35), opacity: 0.35 }, chute);
+      el("circle", { r: r - 0.4, fill: "none", stroke: tapioca ? "#000" : "#fff", "stroke-opacity": tapioca ? 0.28 : 0.5, "stroke-width": tapioca ? 0.9 : 1.1 }, chute);
+      el("ellipse", { cx: -r * 0.32, cy: -r * 0.38, rx: r * 0.34, ry: r * 0.2, fill: "#fff", opacity: tapioca ? 0.5 : 0.85, transform: "rotate(-35 " + (-r * 0.32).toFixed(1) + " " + (-r * 0.38).toFixed(1) + ")" }, chute);
+      el("circle", { cx: r * 0.38, cy: r * 0.42, r: 1, fill: "#fff", opacity: tapioca ? 0.22 : 0.4 }, chute);
       if (anime) {
-        var dx = rand(170, 230) - s.x, dy = rand(-40, 10) - s.y;
-        var a = anim(chute, [
-          { transform: "translate(" + dx + "px," + dy + "px)", easing: "cubic-bezier(.5,0,.9,.5)" },
-          { transform: "translate(0px,0px)", offset: 0.72, easing: "ease-out" },
-          { transform: "translate(0px,-7px)", offset: 0.86, easing: "ease-in" },
-          { transform: "translate(0px,0px)" }
-        ], { duration: 760, delay: d(i * 32) });
-        fin = a.finished;
-      }
-    });
-    return fin;
-  }
-
-  function dessinerCoulis(id, anime) {
-    gCoulis.innerHTML = "";
-    var c = COULIS.filter(function (x) { return x.id === id; })[0];
-    if (!c || !c.couleur) return Promise.resolve();
-    var fin = Promise.resolve();
-    // anneau de coulis sous le bord
-    var anneau = el("path", { d: "M104 178 Q150 186 200 180 T296 178", stroke: c.couleur, "stroke-width": 9, fill: "none", "stroke-linecap": "round", opacity: 0.92 }, gCoulis);
-    // coulures le long des parois
-    for (var i = 0; i < 8; i++) {
-      var x0 = 112 + i * 25 + rand(-6, 6), y = 178, L = rand(130, 320), p = "M" + x0.toFixed(1) + " " + y;
-      var x = x0;
-      while (y < 178 + L) {
-        var ny = y + rand(20, 34), nx = x + rand(-9, 9);
-        p += " Q" + (x + rand(-12, 12)).toFixed(1) + " " + ((y + ny) / 2).toFixed(1) + " " + nx.toFixed(1) + " " + ny.toFixed(1);
-        x = nx; y = ny;
-      }
-      var w = rand(4, 9);
-      var trait = el("path", { d: p, stroke: c.couleur, "stroke-width": w.toFixed(1), fill: "none", "stroke-linecap": "round", opacity: rand(0.75, 0.95).toFixed(2) }, gCoulis);
-      var goutte = el("circle", { cx: x.toFixed(1), cy: (y + w * 0.4).toFixed(1), r: (w * 0.75).toFixed(1), fill: c.couleur, opacity: 0.9 }, gCoulis);
-      if (anime && trait.getTotalLength) {
-        var len = trait.getTotalLength();
-        trait.style.strokeDasharray = len;
-        var a = anim(trait, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 900 + L * 2, delay: d(i * 90), easing: "cubic-bezier(.4,0,.6,1)" });
-        anim(goutte, [{ opacity: 0 }, { opacity: 0, offset: 0.85 }, { opacity: 0.9 }], { duration: 900 + L * 2, delay: d(i * 90) });
+        var dx = rand(170, 230) - s.x, dy = rand(-40, 10) - s.y, a;
+        if (ySurf !== null) {
+          // dans la boisson, elles ralentissent et coulent doucement
+          var dSurf = ySurf - s.y;
+          a = anim(chute, [
+            { transform: "translate(" + dx + "px," + dy + "px)", easing: "cubic-bezier(.5,0,.9,.5)" },
+            { transform: "translate(" + (dx * 0.4).toFixed(1) + "px," + dSurf.toFixed(1) + "px)", offset: 0.25, easing: "cubic-bezier(.15,.6,.35,1)" },
+            { transform: "translate(0px,0px)" }
+          ], { duration: 1700, delay: d(i * 45) });
+        } else {
+          a = anim(chute, [
+            { transform: "translate(" + dx + "px," + dy + "px)", easing: "cubic-bezier(.5,0,.9,.5)" },
+            { transform: "translate(0px,0px)", offset: 0.72, easing: "ease-out" },
+            { transform: "translate(0px," + (-rand(4, 9)).toFixed(1) + "px)", offset: 0.86, easing: "ease-in" },
+            { transform: "translate(0px,0px)" }
+          ], { duration: 760, delay: d(i * 32) });
+        }
         fin = a.finished;
       }
     }
-    if (anime) anim(anneau, [{ opacity: 0 }, { opacity: 0.92 }], { duration: 300 });
     return fin;
   }
 
-  // Glaçons : posés sur les perles, ils remontent à la surface quand on verse
+  // Coulis : sirop épais et brillant, avec des gouttes qui glissent lentement
+  function dessinerCoulis(id, anime) {
+    gCoulis.innerHTML = "";
+    var c = trouver(COULIS, id);
+    if (!c || !c.couleur) return Promise.resolve();
+    var clair = melange(c.couleur, "#ffffff", 0.45), fin = Promise.resolve();
+    // anneau de sirop sous le bord, avec un bas ondulé
+    var bord = "M96 170 L304 170 L304 180";
+    for (var x = 304; x >= 96; x -= 13) bord += " L" + x + " " + (180 + Math.abs(Math.sin(x * 0.37)) * 9 + rand(0, 3)).toFixed(1);
+    var anneau = el("path", { d: bord + " Z", fill: c.couleur, opacity: 0.93 }, gCoulis);
+    el("path", { d: "M104 175 Q200 179 296 175", stroke: clair, "stroke-width": 2, fill: "none", opacity: 0.6 }, gCoulis);
+
+    for (var i = 0; i < 8; i++) {
+      var x0 = 112 + i * 25 + rand(-6, 6), y = 182, L = rand(130, 320), p = "M" + x0.toFixed(1) + " " + y;
+      var xx = x0;
+      while (y < 182 + L) {
+        var ny = y + rand(20, 34), nx = xx + rand(-9, 9);
+        p += " Q" + (xx + rand(-12, 12)).toFixed(1) + " " + ((y + ny) / 2).toFixed(1) + " " + nx.toFixed(1) + " " + ny.toFixed(1);
+        xx = nx; y = ny;
+      }
+      var w = rand(4.5, 9), op = rand(0.78, 0.95).toFixed(2), duree = 900 + L * 2, retard = d(i * 90);
+      var g = el("g", {}, gCoulis);
+      var trait = el("path", { d: p, stroke: c.couleur, "stroke-width": w.toFixed(1), fill: "none", "stroke-linecap": "round", opacity: op }, g);
+      var reflet = el("path", { d: p, stroke: clair, "stroke-width": (w * 0.28).toFixed(1), fill: "none", "stroke-linecap": "round", opacity: 0.55, transform: "translate(" + (-w * 0.22).toFixed(1) + " 0)" }, g);
+      // renflements le long de la coulure
+      var len = trait.getTotalLength ? trait.getTotalLength() : L;
+      var perlesSirop = [];
+      for (var k = 0; k < 2; k++) {
+        if (Math.random() < 0.6 && trait.getPointAtLength) {
+          var pt = trait.getPointAtLength(len * rand(0.3, 0.85));
+          perlesSirop.push(el("ellipse", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), rx: (w * 0.62).toFixed(1), ry: (w * 0.78).toFixed(1), fill: c.couleur, opacity: op }, g));
+        }
+      }
+      var goutte = el("g", {}, g);
+      el("ellipse", { cx: xx.toFixed(1), cy: (y + w * 0.45).toFixed(1), rx: (w * 0.72).toFixed(1), ry: (w * 0.9).toFixed(1), fill: c.couleur }, goutte);
+      el("circle", { cx: (xx - w * 0.25).toFixed(1), cy: (y + w * 0.2).toFixed(1), r: (w * 0.2).toFixed(1), fill: "#fff", opacity: 0.55 }, goutte);
+
+      if (anime && trait.getTotalLength) {
+        [trait, reflet].forEach(function (t) { t.style.strokeDasharray = len; });
+        var a = anim(trait, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: duree, delay: retard, easing: "cubic-bezier(.4,0,.6,1)" });
+        anim(reflet, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: duree, delay: retard, easing: "cubic-bezier(.4,0,.6,1)" });
+        perlesSirop.concat([goutte]).forEach(function (n) {
+          anim(n, [{ opacity: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1 }], { duration: duree, delay: retard });
+        });
+        fin = a.finished;
+      }
+      // la goutte du bas continue de glisser doucement
+      if (!RM && goutte.animate) {
+        goutte.animate([{ transform: "translate(0px,0px)" }, { transform: "translate(0px," + rand(8, 18).toFixed(0) + "px)" }],
+          { duration: rand(5000, 9000), delay: (anime ? duree + retard : 0), fill: "forwards", easing: "ease-in-out" });
+      }
+    }
+    if (anime) anim(anneau, [{ opacity: 0 }, { opacity: 0.93 }], { duration: 300 });
+    return fin;
+  }
+
+  // Glaçons : facettes, reflets, bulles piégées ; ils flottent et bougent doucement
   var COUCHES = [0, 0, 0, 1, 1, 2];
   function dessinerGlacons(nb, anime) {
     gIce.innerHTML = "";
-    var base = hautDesPerles() - 20;
+    var base = hautDesPerles() - 22;
     var places = [[150, 0], [200, -3], [249, 2], [174, -31], [225, -29], [199, -58]];
     var fin = Promise.resolve();
     for (var i = 0; i < nb; i++) {
@@ -226,9 +333,18 @@
       var pos = el("g", { class: "glacon", transform: "translate(" + pl[0] + " " + restY + ")" }, gIce);
       pos.dataset.x = pl[0]; pos.dataset.rest = restY; pos.dataset.couche = COUCHES[i];
       var chute = el("g", {}, pos);
-      var rot = el("g", { transform: "rotate(" + rand(-24, 24).toFixed(0) + ")" }, chute);
-      el("rect", { x: -17, y: -17, width: 34, height: 34, rx: 8, fill: "#ffffff", "fill-opacity": 0.55, stroke: "#ffffff", "stroke-width": 2.5 }, rot);
-      el("path", { d: "M-10 -9 L4 -11", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.8 }, rot);
+      var bob = el("g", { class: "bob" }, chute);
+      bob.style.animationDuration = rand(2.6, 4.2).toFixed(1) + "s";
+      bob.style.animationDelay = (-rand(0, 3)).toFixed(1) + "s";
+      var rot = el("g", { transform: "rotate(" + rand(-24, 24).toFixed(0) + ")" }, bob);
+      el("rect", { x: -17, y: -17, width: 34, height: 34, rx: 7, fill: "url(#g-ice)", stroke: "#fff", "stroke-opacity": 0.9, "stroke-width": 1.6 }, rot);
+      el("rect", { x: -11, y: -11, width: 22, height: 22, rx: 5, fill: "none", stroke: "#fff", "stroke-opacity": 0.4, "stroke-width": 1.2 }, rot);
+      el("path", { d: "M14 -11 L14 11 Q14 14 11 14 L-9 14", stroke: "#9fd3ee", "stroke-opacity": 0.6, "stroke-width": 2, fill: "none", "stroke-linecap": "round" }, rot);
+      el("path", { d: "M-12 -13 L5 -14", stroke: "#fff", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.9 }, rot);
+      el("path", { d: "M-14 -9 L-14 2", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", opacity: 0.6 }, rot);
+      [[-4, 4, 1.7], [5, -3, 1.1], [2, 8, 1.3]].forEach(function (b) {
+        el("circle", { cx: b[0], cy: b[1], r: b[2], fill: "#fff", opacity: 0.7 }, rot);
+      });
       if (anime) {
         var a = anim(chute, [
           { transform: "translate(" + rand(-20, 20) + "px," + (-restY + 10) + "px) rotate(-40deg)", easing: "cubic-bezier(.5,0,.9,.5)" },
@@ -249,14 +365,52 @@
     });
   }
 
+  // Bulles qui remontent dans les boissons transparentes
+  function viderBulles() { gBulles.innerHTML = ""; }
+  function lancerBulles() {
+    viderBulles();
+    var type = etat.gamme ? etat.gamme.type : "lait";
+    if (RM || etat.niveau <= 0 || type === "lait" || type === "smoothie" || !gBulles.animate) return;
+    var ySurf = surface(etat.niveau);
+    for (var i = 0; i < 12; i++) {
+      var y0 = rand(ySurf + 60, 525), x = rand(murG(y0) + 10, murD(y0) - 10);
+      var b = el("circle", { cx: x.toFixed(1), cy: y0.toFixed(1), r: rand(1.1, 2.6).toFixed(1), fill: "none", stroke: "#fff", "stroke-width": 0.9, opacity: 0 }, gBulles);
+      b.animate([
+        { transform: "translate(0px,0px)", opacity: 0 },
+        { opacity: 0.7, offset: 0.12 },
+        { opacity: 0.6, offset: 0.85 },
+        { transform: "translate(" + rand(-6, 6).toFixed(1) + "px," + (ySurf - y0 + 5).toFixed(1) + "px)", opacity: 0 }
+      ], { duration: rand(2600, 5200), delay: rand(0, 3000), iterations: Infinity, easing: "ease-in" });
+    }
+  }
+
+  // Condensation : gouttelettes sur le gobelet (visibles dès qu'il y a de la boisson)
+  (function () {
+    for (var i = 0; i < 48; i++) {
+      var y = rand(250, 530), x = rand(murG(y) + 4, murD(y) - 4), r = rand(0.9, 3.2);
+      var g = el("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")" }, gCondens);
+      el("ellipse", { rx: r.toFixed(1), ry: (r * 1.18).toFixed(1), fill: "url(#g-drop)", opacity: 0.55 }, g);
+      el("circle", { cx: (-r * 0.3).toFixed(1), cy: (-r * 0.35).toFixed(1), r: (r * 0.32).toFixed(1), fill: "#fff", opacity: 0.85 }, g);
+    }
+    for (var j = 0; j < 4; j++) {
+      var x0 = rand(140, 260), y1 = rand(260, 400);
+      el("path", { d: "M" + x0.toFixed(1) + " " + y1.toFixed(1) + " q" + rand(-1.5, 1.5).toFixed(1) + " " + rand(8, 14).toFixed(1) + " " + rand(-1, 1).toFixed(1) + " " + rand(16, 30).toFixed(1),
+        stroke: "#fff", "stroke-width": 1.3, "stroke-linecap": "round", fill: "none", opacity: 0.3 }, gCondens);
+      el("ellipse", { cx: x0.toFixed(1), cy: (y1 + 32).toFixed(1), rx: 2.2, ry: 2.8, fill: "url(#g-drop)", opacity: 0.7 }, gCondens);
+    }
+  })();
+
   function dessinerChantilly(on, anime) {
     gCream.innerHTML = "";
     if (!on) return;
     var boules = [[118, 170, 15], [146, 166, 18], [176, 164, 19], [206, 163, 20], [236, 165, 19], [264, 167, 17], [286, 171, 13],
       [134, 150, 16], [164, 144, 20], [198, 140, 22], [232, 144, 20], [262, 150, 16], [176, 124, 18], [214, 122, 18], [196, 106, 14]];
     boules.forEach(function (b) {
-      el("circle", { cx: b[0], cy: b[1], r: b[2], fill: "#fffaf2", stroke: "#eadbc6", "stroke-width": 1.5 }, gCream);
+      el("ellipse", { cx: b[0] + 2, cy: b[1] + b[2] * 0.55, rx: b[2] * 0.9, ry: b[2] * 0.35, fill: "#b89b78", opacity: 0.18 }, gCream);
+      el("circle", { cx: b[0], cy: b[1], r: b[2], fill: "url(#g-cream)" }, gCream);
+      el("path", { d: "M" + (b[0] - b[2] * 0.6) + " " + (b[1] + b[2] * 0.1) + " q" + b[2] * 0.6 + " " + (-b[2] * 0.5) + " " + b[2] * 1.2 + " 0", stroke: "#e2cdae", "stroke-width": 1.3, fill: "none", opacity: 0.7 }, gCream);
     });
+    el("path", { d: "M192 96 Q206 86 199 76", stroke: "#fffaf2", "stroke-width": 7, "stroke-linecap": "round", fill: "none" }, gCream);
     gCream.style.transformOrigin = "200px 172px";
     if (anime) anim(gCream, [{ transform: "scale(0.2)", opacity: 0 }, { transform: "scale(1.06)", opacity: 1, offset: 0.7 }, { transform: "scale(1)", opacity: 1 }], { duration: 650, easing: "ease-out" });
   }
@@ -271,6 +425,7 @@
     var coeur = el("g", { id: "heart" }, drop);
     el("rect", { x: 196, y: 82, width: 8, height: 10, rx: 2, fill: "#b51628" }, coeur);
     el("path", { d: "M200 86 C 186 76, 181 63, 191 59 C 196 57, 199 60, 200 63 C 201 60, 204 57, 209 59 C 219 63, 214 76, 200 86 Z", fill: "#E2263A" }, coeur);
+    el("path", { d: "M190 64 Q192 61 195 62", stroke: "#fff", "stroke-width": 1.6, fill: "none", opacity: 0.6, "stroke-linecap": "round" }, coeur);
     if (anime) {
       return anim(drop, [
         { transform: "translate(0px,-300px)", easing: "cubic-bezier(.5,0,.9,.5)" },
@@ -327,7 +482,7 @@
     if (i <= 2) { etat.perles = null; gPerles.innerHTML = ""; }
     if (i <= 3) { etat.coulis = null; gCoulis.innerHTML = ""; }
     if (i <= 4) { etat.glacons = null; gIce.innerHTML = ""; }
-    if (i <= 5) { etat.niveau = 0; vague.amp = 0; dessinerLiquide(); cup.classList.remove("has-liquid"); }
+    if (i <= 5) { etat.niveau = 0; vague.amp = 0; viderBulles(); dessinerLiquide(); cup.classList.remove("has-liquid"); }
     if (i <= 6) { etat.toppings = []; gCream.innerHTML = ""; $$(".perle--extra", gPerles).forEach(function (p) { p.remove(); }); }
     if (i <= 7) { etat.ferme = false; etat.secoue = false; etat.fini = false; gLid.innerHTML = ""; gStrawIn.innerHTML = ""; gStrawOut.innerHTML = ""; cup.classList.remove("is-done", "is-shaking"); }
     appliquerCouleur();
@@ -687,7 +842,8 @@
     }
     function demarrer() {
       if (actif || etat.niveau >= 1) return;
-      actif = true; calme = 0;
+      actif = true; calme = 0; versageActif = true;
+      viderBulles();
       btn.classList.add("is-active");
       cup.classList.add("has-liquid");
       stream.setAttribute("opacity", 1);
@@ -698,7 +854,8 @@
     }
     function arreter() {
       if (!actif) return;
-      actif = false;
+      actif = false; versageActif = false;
+      lancerBulles();
       btn.classList.remove("is-active");
       stream.setAttribute("opacity", 0);
       $("span:last-child", btn).textContent = etat.niveau >= 1 ? "C'est plein" : "Maintenir pour verser";
