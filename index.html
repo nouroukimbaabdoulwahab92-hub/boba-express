@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boba Express | Compose ton bubble tea à Niamey</title>
+<meta name="description" content="Boba Express, bubble tea à Niamey. Choisis ton parfum et compose ton boba ingrédient par ingrédient : perles, coulis, glaçons, topping. Six points de vente.">
+<meta name="theme-color" content="#1C1411">
+<meta property="og:title" content="Boba Express | Compose ton bubble tea">
+<meta property="og:description" content="Choisis ton parfum, ajoute tes perles, ton coulis, tes glaçons. Ton boba, c'est toi qui le fais.">
+<meta property="og:image" content="img/boba-chocolat-fraise.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F07A22'/%3E%3Cpath d='M20 22h24l-3 28H23z' fill='%23fff'/%3E%3Ccircle cx='27' cy='44' r='3' fill='%231C1411'/%3E%3Ccircle cx='35' cy='45' r='3' fill='%231C1411'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<a class="skip" href="#atelier">Aller directement à l'atelier</a>
+
+<header class="header" id="haut">
+  <div class="wrap header__in">
+    <a class="logo" href="#haut" aria-label="Boba Express, accueil">
+      <span class="logo__boba" aria-hidden="true">b<svg class="logo__cup" viewBox="0 0 40 48"><path d="M8 14h24l-3.2 30H11.2z" fill="currentColor"/><path d="M6 10h28v5H6z" fill="currentColor"/><path d="M12 10c0-6 4-8 8-8s8 2 8 8" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="15" cy="36" r="2.6" fill="#1C1411"/><circle cx="21" cy="38" r="2.6" fill="#1C1411"/><circle cx="26" cy="35" r="2.6" fill="#1C1411"/><circle cx="18" cy="31" r="2.6" fill="#1C1411"/></svg>ba</span>
+      <span class="logo__express" aria-hidden="true">express</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+      <a href="#atelier">L'atelier</a>
+      <a href="#carte">La carte</a>
+      <a href="#boba-plus">Boba Plus</a>
+      <a href="#adresses">Nos adresses</a>
+    </nav>
+    <a class="btn btn--orange btn--sm header__cta" href="#atelier">Composer mon boba</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Ouvrir le menu">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+<!-- ACCUEIL -->
+<section class="hero">
+  <div class="wrap hero__in">
+    <div class="hero__text">
+      <p class="eyebrow eyebrow--light">Bubble tea à Niamey</p>
+      <h1>Ton boba,<br>c'est <em>toi</em> qui le fais.</h1>
+      <p class="hero__lead">Choisis ton parfum, puis compose ton bubble tea ingrédient par ingrédient : perles, coulis, glaçons, topping. Tu le vois prendre forme sous tes yeux, jusqu'au gobelet fermé.</p>
+      <div class="hero__actions">
+        <a class="btn btn--orange" href="#atelier">Composer mon boba</a>
+        <a class="btn btn--ghost" href="#carte">Voir la carte</a>
+      </div>
+      <ul class="hero__facts">
+        <li><strong>43</strong> recettes</li>
+        <li><strong>7</strong> gammes</li>
+        <li><strong>6</strong> adresses à Niamey</li>
+      </ul>
+    </div>
+    <figure class="hero__photo">
+      <img src="img/boba-chocolat-fraise.webp" width="1100" height="838" alt="Deux bubble teas Boba Express, coulis chocolat et coulis fraise sur les parois, perles de tapioca au fond">
+      <figcaption>Coulis chocolat, coulis fraise, perles de tapioca.</figcaption>
+    </figure>
+  </div>
+  <div class="hero__pearls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- ATELIER -->
+<section class="atelier" id="atelier" aria-labelledby="atelier-titre">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">L'atelier</p>
+      <h2 id="atelier-titre">Compose ton boba, couche par couche.</h2>
+      <p>Huit gestes, une minute. À la fin, tu repars avec ta recette, son prix, et tu peux la commander à ton point de vente.</p>
+    </div>
+
+    <ol class="stepper" id="stepper" aria-label="Étapes de la composition"></ol>
+
+    <div class="atelier__grid">
+      <div class="stage" id="stage">
+        <svg class="cup-svg" id="cup-svg" viewBox="30 40 340 530" role="img" aria-labelledby="cup-desc">
+          <title id="cup-desc">Ton bubble tea en cours de préparation</title>
+          <defs>
+            <clipPath id="cup-clip"><path d="M104 172 L296 172 L270.5 534 Q270 540 264 540 L136 540 Q130 540 129.5 534 Z"/></clipPath>
+            <radialGradient id="g-tapioca" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#6a4330"/><stop offset=".5" stop-color="#2b1810"/><stop offset="1" stop-color="#120a06"/></radialGradient>
+            <radialGradient id="g-fraise" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffc2cb"/><stop offset=".55" stop-color="#f24e66"/><stop offset="1" stop-color="#b8192f"/></radialGradient>
+            <radialGradient id="g-mangue" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".55" stop-color="#ffb320"/><stop offset="1" stop-color="#d77a00"/></radialGradient>
+            <radialGradient id="g-passion" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#f2c418"/><stop offset="1" stop-color="#b98a00"/></radialGradient>
+            <linearGradient id="g-gloss" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".08"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
+            <linearGradient id="g-counter" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a46a3c"/><stop offset="1" stop-color="#6e4222"/></linearGradient>
+            <linearGradient id="g-lid" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0d0d0d"/></linearGradient>
+          </defs>
+
+          <rect class="counter" x="-600" y="546" width="1600" height="200"/>
+          <rect class="counter-edge" x="-600" y="546" width="1600" height="4"/>
+          <ellipse class="cup-shadow" cx="200" cy="548" rx="96" ry="12"/>
+          <g id="stream-layer"></g>
+
+          <g id="cup" class="cup">
+            <g id="cup-body" class="cup__body">
+              <path class="cup__inside" d="M104 172 L296 172 L270.5 534 Q270 540 264 540 L136 540 Q130 540 129.5 534 Z"/>
+              <g clip-path="url(#cup-clip)">
+                <path id="liquid" class="liquid" d=""/>
+                <g id="pearls"></g>
+                <g id="ice"></g>
+                <g id="coulis"></g>
+                <g id="straw-in"></g>
+              </g>
+              <line id="fill-line" class="fill-line" x1="112" x2="288" y1="232" y2="232"/>
+              <text id="fill-label" class="fill-label" x="292" y="226" text-anchor="end">ligne parfaite</text>
+              <g class="cup__print" aria-hidden="true">
+                <text x="200" y="352" text-anchor="middle" class="cup__brand">boba</text>
+                <text x="222" y="372" text-anchor="middle" class="cup__brand-sub">express</text>
+              </g>
+              <path class="cup__gloss" d="M104 172 L296 172 L270.5 534 Q270 540 264 540 L136 540 Q130 540 129.5 534 Z" fill="url(#g-gloss)"/>
+              <path class="cup__outline" d="M100 168 L300 168 L272.5 535 Q272 542 264 542 L136 542 Q128 542 127.5 535 Z"/>
+              <g id="cream" class="cream"></g>
+              <g id="lid" class="lid"></g>
+              <g id="straw-out"></g>
+            </g>
+          </g>
+        </svg>
+        <div class="stage__fx" id="fx" aria-hidden="true"></div>
+        <p class="stage__status" id="status" role="status" aria-live="polite">Ton gobelet t'attend. Commence par choisir un parfum.</p>
+        <div class="recipe" id="recipe" aria-label="Ta recette en cours">
+          <ul class="recipe__list" id="recipe-list"></ul>
+          <p class="recipe__price">Total <strong id="recipe-price">0 F CFA</strong></p>
+        </div>
+      </div>
+
+      <div class="panel" id="panel" tabindex="-1">
+        <noscript>
+          <p class="panel__noscript">L'atelier a besoin de JavaScript pour fonctionner. Tu peux consulter <a href="#carte">la carte complète</a> et appeler ton point de vente.</p>
+        </noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CARTE -->
+<section class="carte" id="carte" aria-labelledby="carte-titre">
+  <div class="wrap">
+    <div class="carte__head">
+      <div class="section-head section-head--light">
+        <p class="eyebrow eyebrow--light">La carte</p>
+        <h2 id="carte-titre">Toute la carte, d'un coup d'œil.</h2>
+        <p>Deux tailles, M et L. Supplément perles ou chantilly : 500 F CFA. Touche un parfum pour le composer dans l'atelier.</p>
+      </div>
+      <figure class="carte__photo">
+        <img src="img/taro-matcha.webp" width="900" height="1099" loading="lazy" alt="Un Taro latté violet et un Matcha latté vert avec perles de tapioca">
+      </figure>
+    </div>
+
+    <div class="carte__grid" id="carte-grid">
+      <article class="gamme" data-gamme="special" data-type="lait" data-m="2500" data-l="3000">
+        <header class="gamme__head"><h3>Spécial Boba</h3><p class="gamme__prix"><span>M 2 500</span><span>L 3 000</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#a9c47f" style="--c:#a9c47f">Matcha latté</button></li>
+          <li><button type="button" class="parfum" data-couleur="#b9cf8e" style="--c:#b9cf8e">Matcha fraise</button></li>
+          <li><button type="button" class="parfum" data-couleur="#c6cc6a" style="--c:#c6cc6a">Matcha mangue</button></li>
+          <li><button type="button" class="parfum" data-couleur="#b49ad6" style="--c:#b49ad6">Taro latté</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f6c25a" style="--c:#f6c25a">Mangue latté</button></li>
+          <li><button type="button" class="parfum" data-couleur="#c8d68a" style="--c:#c8d68a">Avocat-banane</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="milkshake" data-type="lait" data-m="2000" data-l="2500">
+        <header class="gamme__head"><h3>Milkshakes</h3><p class="gamme__prix"><span>M 2 000</span><span>L 2 500</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#6b3e26" style="--c:#6b3e26">Chocolat</button></li>
+          <li><button type="button" class="parfum" data-couleur="#5b4a42" style="--c:#5b4a42">Choco-Oreo</button></li>
+          <li><button type="button" class="parfum" data-couleur="#a07455" style="--c:#a07455">Choco-Vanille</button></li>
+          <li><button type="button" class="parfum" data-couleur="#93693f" style="--c:#93693f">Choco-Banane</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f2a0b0" style="--c:#f2a0b0">Fraise</button></li>
+          <li><button type="button" class="parfum" data-couleur="#c98a4b" style="--c:#c98a4b">Caramel</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f3e6c4" style="--c:#f3e6c4">Vanille</button></li>
+          <li><button type="button" class="parfum" data-couleur="#d9d0c3" style="--c:#d9d0c3">Vanille-Oreo</button></li>
+          <li><button type="button" class="parfum" data-couleur="#b98352" style="--c:#b98352">Spéculoos</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f3dc8a" style="--c:#f3dc8a">Banane</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f1ece2" style="--c:#f1ece2">Coco</button></li>
+          <li><button type="button" class="parfum" data-couleur="#b48a68" style="--c:#b48a68">Café latté</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="theaulait" data-type="lait" data-m="2000" data-l="2500">
+        <header class="gamme__head"><h3>Thés au lait</h3><p class="gamme__prix"><span>M 2 000</span><span>L 2 500</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#d2a06b" style="--c:#d2a06b">Caramel</button></li>
+          <li><button type="button" class="parfum" data-couleur="#8a5a3e" style="--c:#8a5a3e">Chocolat</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f0b3bf" style="--c:#f0b3bf">Fraise</button></li>
+          <li><button type="button" class="parfum" data-couleur="#efe2c2" style="--c:#efe2c2">Vanille</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="cocktail" data-type="fruit" data-m="2000" data-l="2500">
+        <header class="gamme__head"><h3>Cocktails</h3><p class="gamme__prix"><span>M 2 000</span><span>L 2 500</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#cfe8a8" style="--c:#cfe8a8">Mojito classique</button></li>
+          <li><button type="button" class="parfum" data-couleur="#ef6b7c" style="--c:#ef6b7c">Cocktail fraise</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f4b23e" style="--c:#f4b23e">Cocktail passion</button></li>
+          <li><button type="button" class="parfum" data-couleur="#d8344a" style="--c:#d8344a">Cocktail grenadine</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f6a26b" style="--c:#f6a26b">Cocktail pêche</button></li>
+          <li><button type="button" class="parfum" data-couleur="#9ccc4a" style="--c:#9ccc4a">Cocktail kiwi</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f4e8c1" style="--c:#f4e8c1">Piña colada</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="smoothie" data-type="smoothie" data-m="2000" data-l="2500">
+        <header class="gamme__head"><h3>Smoothies</h3><p class="gamme__prix"><span>M 2 000</span><span>L 2 500</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#f7b733" style="--c:#f7b733">Mangue</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f6d55c" style="--c:#f6d55c">Ananas</button></li>
+          <li><button type="button" class="parfum" data-couleur="#e9576a" style="--c:#e9576a">Fraise</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f6a26b" style="--c:#f6a26b">Pêche</button></li>
+          <li><button type="button" class="parfum" data-couleur="#8fc04a" style="--c:#8fc04a">Kiwi</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="theglace" data-type="the" data-m="2000" data-l="2500">
+        <header class="gamme__head"><h3>Thés glacés</h3><p class="gamme__prix"><span>M 2 000</span><span>L 2 500</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#f5b733" style="--c:#f5b733">Ananas passion</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f7a76c" style="--c:#f7a76c">Pêche</button></li>
+          <li><button type="button" class="parfum" data-couleur="#e8505b" style="--c:#e8505b">Pastèque grenadine</button></li>
+          <li><button type="button" class="parfum" data-couleur="#9ccc4a" style="--c:#9ccc4a">Kiwi</button></li>
+          <li><button type="button" class="parfum" data-couleur="#7a2e5c" style="--c:#7a2e5c">Prune cassis</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme" data-gamme="granite" data-type="granite" data-m="1500" data-l="2000">
+        <header class="gamme__head"><h3>Granités</h3><p class="gamme__prix"><span>M 1 500</span><span>L 2 000</span></p></header>
+        <ul class="gamme__list">
+          <li><button type="button" class="parfum" data-couleur="#f6a23a" style="--c:#f6a23a">Tropical</button></li>
+          <li><button type="button" class="parfum" data-couleur="#bfe39a" style="--c:#bfe39a">Mojito</button></li>
+          <li><button type="button" class="parfum" data-couleur="#f59a2e" style="--c:#f59a2e">Fruit orange</button></li>
+          <li><button type="button" class="parfum" data-couleur="#e8687e" style="--c:#e8687e">Mixte fruity</button></li>
+        </ul>
+      </article>
+
+      <article class="gamme gamme--supp">
+        <header class="gamme__head"><h3>Suppléments</h3><p class="gamme__prix"><span>500 F CFA</span></p></header>
+        <ul class="gamme__supp">
+          <li>Perles en plus</li>
+          <li>Chantilly</li>
+        </ul>
+        <p class="gamme__note">Prix en F CFA. Chaque boisson est servie avec ses perles.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- BOBA PLUS -->
+<section class="plus" id="boba-plus" aria-labelledby="plus-titre">
+  <div class="wrap plus__in">
+    <figure class="plus__photo">
+      <img src="img/boba-plus-burgers.webp" width="1000" height="657" loading="lazy" alt="Deux burgers, des frites et deux bubble teas Boba Express sur une table">
+    </figure>
+    <div class="plus__text">
+      <p class="eyebrow eyebrow--dark">Boba Plus</p>
+      <h2 id="plus-titre">Une petite faim avec ton boba ?</h2>
+      <p>Chez Boba Plus, à la station Référence de Château Vert, on sert aussi des smash burgers et des frites. La formule Boba Duo réunit un burger et un bubble tea.</p>
+      <p>Le Boba Truck vient à ta rencontre lors des rendez-vous de Niamey, comme le festival Abincin' Niger ou le Festival des Grillades.</p>
+      <a class="btn btn--dark" href="tel:+22797941426">Appeler Boba Plus</a>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPE -->
+<section class="equipe" aria-labelledby="equipe-titre">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Derrière le comptoir</p>
+      <h2 id="equipe-titre">Préparé devant toi, servi avec le sourire.</h2>
+    </div>
+    <div class="equipe__grid">
+      <figure class="tile tile--tall"><img src="img/serveuse.webp" width="900" height="889" loading="lazy" alt="Une serveuse Boba Express souriante tend un bubble tea matcha mangue"></figure>
+      <figure class="tile"><img src="img/enseigne-caramel.webp" width="900" height="1095" loading="lazy" alt="Un bubble tea caramel devant l'enseigne lumineuse Boba"></figure>
+      <figure class="tile"><img src="img/milkshake-verre.webp" width="900" height="1057" loading="lazy" alt="Un milkshake en verre avec coulis caramel, chantilly et perles"></figure>
+      <figure class="tile tile--tall"><img src="img/serveur.webp" width="900" height="1084" loading="lazy" alt="Un serveur Boba Express présente un bubble tea fraise"></figure>
+      <figure class="tile"><img src="img/cocktail-perles-fruits.webp" width="514" height="568" loading="lazy" alt="Un cocktail rouge avec des perles de fruits orange"></figure>
+      <figure class="tile"><img src="img/clients-boutique.webp" width="900" height="1115" loading="lazy" alt="Des clients sourient devant la boutique, un bubble tea à la main"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ADRESSES -->
+<section class="adresses" id="adresses" aria-labelledby="adresses-titre">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Nos adresses</p>
+      <h2 id="adresses-titre">Six boutiques à Niamey.</h2>
+      <p>Appelle ta boutique pour commander ou savoir si ton parfum du jour est prêt.</p>
+    </div>
+    <ul class="adresses__grid">
+      <li class="adresse">
+        <h3>Centre Aéré</h3>
+        <a class="adresse__tel" href="tel:+22777394165">+227 77 39 41 65</a>
+      </li>
+      <li class="adresse">
+        <h3>Plateau</h3>
+        <a class="adresse__tel" href="tel:+22799758689">+227 99 75 86 89</a>
+      </li>
+      <li class="adresse">
+        <h3>Nouveau Marché</h3>
+        <a class="adresse__tel" href="tel:+22799490999">+227 99 49 09 99</a>
+      </li>
+      <li class="adresse">
+        <h3>Référence · Château Vert</h3>
+        <p class="adresse__tag">Boba Plus</p>
+        <a class="adresse__tel" href="tel:+22797941426">+227 97 94 14 26</a>
+      </li>
+      <li class="adresse">
+        <h3>Niamey 2000</h3>
+        <a class="adresse__link" href="https://www.instagram.com/boba.express_/" target="_blank" rel="noopener">Infos sur Instagram</a>
+      </li>
+      <li class="adresse">
+        <h3>Koubia</h3>
+        <a class="adresse__link" href="https://www.instagram.com/boba.express_/" target="_blank" rel="noopener">Infos sur Instagram</a>
+      </li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div>
+      <p class="logo logo--footer" aria-hidden="true"><span class="logo__boba">boba</span><span class="logo__express">express</span></p>
+      <p class="footer__tagline">Ta boutique de bubble tea préférée, à Niamey.</p>
+    </div>
+    <ul class="footer__links">
+      <li><a href="https://www.instagram.com/boba.express_/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://t.snapchat.com/pA60fgGW" target="_blank" rel="noopener">Snapchat</a></li>
+      <li><a href="#atelier">L'atelier</a></li>
+      <li><a href="#carte">La carte</a></li>
+    </ul>
+    <p class="footer__copy">© 2026 Boba Express · Niamey, Niger</p>
+  </div>
+</footer>
+
+<script src="js/main.js?v=2"></script>
+</body>
+</html>
